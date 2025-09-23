@@ -11,20 +11,18 @@ use windows::{
     },
 };
 
-use win_svg_thumbs::render_svg_to_hbitmap;
-
 // Global variable to store the HBITMAP so it can be accessed in the window procedure
 static mut GLOBAL_HBITMAP: HBITMAP = HBITMAP(ptr::null_mut());
 
 fn main() -> Result<()> {
-    // Check if the SVG file exists before proceeding
-    let mut svg_path = std::env::current_dir().expect("Failed to get current directory");
-    svg_path.push("test.svg");
-    if !svg_path.exists() {
+    // Check if the .procreate file exists before proceeding
+    let mut file_path = std::env::current_dir().expect("Failed to get current directory");
+    file_path.push(".\\demo_files\\Aligrax.procreate");
+    if !file_path.exists() {
         use std::os::windows::ffi::OsStrExt;
-        let full_path = svg_path.canonicalize().unwrap_or(svg_path.clone());
+        let full_path = file_path.canonicalize().unwrap_or(file_path.clone());
         let full_path_str = full_path.display().to_string();
-        let msg = format!("Could not find SVG file at: {}", full_path_str);
+        let msg = format!("Could not find .procreate file at: {}", full_path_str);
         // Convert Rust String to wide string for MessageBoxW
         let wide: Vec<u16> = std::ffi::OsStr::new(&msg).encode_wide().chain(std::iter::once(0)).collect();
         unsafe {
@@ -38,18 +36,21 @@ fn main() -> Result<()> {
         return Ok(());
     }
 
-    // Load SVG data from a file (test.svg)
-    let mut file = File::open(&svg_path).expect("Failed to open SVG file");
-    let mut svg_data = Vec::new();
-    file.read_to_end(&mut svg_data).expect("Failed to read SVG file");
+    // Load .procreate data from the file
+    let mut file = File::open(&file_path).expect("Failed to open .procreate file");
+    let mut file_data = Vec::new();
+    file.read_to_end(&mut file_data).expect("Failed to read .procreate file");
 
     // Set desired output size
     let width = 256;
     let height = 256;
 
-    // Render SVG to HBITMAP
-    let hbitmap = render_svg_to_hbitmap(&svg_data, width, height)?;
-    println!("Successfully rendered SVG to HBITMAP: {:?}", hbitmap);
+    let cursor = std::io::Cursor::new(&file_data);
+    let data = win_procreate_thumbs::image_processing::extract_procreate_thumbnail_bytes(cursor)?;
+
+    // Render file to HBITMAP
+    let hbitmap = win_procreate_thumbs::render_procreate_to_hbitmap(&data[..], width, height)?;
+    println!("Successfully rendered file to HBITMAP: {:?}", hbitmap);
 
     // Store the HBITMAP globally so the window procedure can access it
     unsafe {
@@ -59,7 +60,7 @@ fn main() -> Result<()> {
     // Create a window to display the image
     unsafe {
         let h_instance = GetModuleHandleW(None)?;
-        let class_name = w!("SvgImageWindow");        // Register window class
+        let class_name = w!("FileImageWindow");        // Register window class
         let wc = WNDCLASSW {
             hInstance: HINSTANCE(h_instance.0),
             lpszClassName: class_name,
@@ -68,16 +69,16 @@ fn main() -> Result<()> {
             hbrBackground: HBRUSH((COLOR_WINDOW.0 + 1) as *mut _),
             ..Default::default()
         };
-        
+
         if RegisterClassW(&wc) == 0 {
-            return Err(Error::from_win32());
+            return Err(Error::empty());
         }
 
         // Create the window
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE::default(),
             class_name,
-            w!("SVG Image"),
+            w!("Procreate Thumbnail Test"),
             WS_OVERLAPPEDWINDOW | WS_VISIBLE,
             CW_USEDEFAULT,
             CW_USEDEFAULT,
@@ -104,6 +105,8 @@ fn main() -> Result<()> {
             let _ = DeleteObject(HGDIOBJ(hbitmap.0));
         }
     }
+
+    eprintln!("Exiting...");
 
     Ok(())
 }
