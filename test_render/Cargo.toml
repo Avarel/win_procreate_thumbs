@@ -1,11 +1,10 @@
 [package]
-name = "testing"
+name = "test_render"
 version = "0.1.0"
 edition = "2021"
 
 [[bin]]
-name = "testing"
-path = "src/main.rs"
+name = "test_render"
 
 [dependencies]
 win_procreate_thumbs = { path = ".." }

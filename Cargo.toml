@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "Testing"]
+members = ["test_render"]
 
 [package]
 name = "win_procreate_thumbs"

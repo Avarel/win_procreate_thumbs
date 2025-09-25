@@ -17,7 +17,7 @@ static mut GLOBAL_HBITMAP: HBITMAP = HBITMAP(ptr::null_mut());
 fn main() -> Result<()> {
     // Check if the .procreate file exists before proceeding
     let mut file_path = std::env::current_dir().expect("Failed to get current directory");
-    file_path.push(".\\demo_files\\Reference_Blend_File.procreate");
+    file_path.push(r#".\demo_files\Reference_Blend_File.procreate"#);
     if !file_path.exists() {
         use std::os::windows::ffi::OsStrExt;
         let full_path = file_path.canonicalize().unwrap_or(file_path.clone());
@@ -46,7 +46,7 @@ fn main() -> Result<()> {
     let height = 256;
 
     let cursor = std::io::Cursor::new(&file_data);
-    let data = win_procreate_thumbs::image_processing::extract_procreate_thumbnail_bytes(cursor)?;
+    let data = win_procreate_thumbs::extract_procreate_thumbnail_bytes(cursor)?;
 
     // Render file to HBITMAP
     let hbitmap = win_procreate_thumbs::render_procreate_to_hbitmap(&data[..], width, height)?;
