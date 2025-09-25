@@ -58,7 +58,7 @@ impl Shell::PropertiesSystem::IInitializeWithStream_Impl for ThumbnailProvider_I
                 )));
             }
 
-            match &*pstream {
+            match pstream.as_ref() {
                 Some(stream) => {
                     let buffer = extract_procreate_thumbnail_bytes(IStreamWrapper::new(stream))?;
 

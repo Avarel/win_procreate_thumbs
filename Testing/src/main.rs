@@ -17,7 +17,7 @@ static mut GLOBAL_HBITMAP: HBITMAP = HBITMAP(ptr::null_mut());
 fn main() -> Result<()> {
     // Check if the .procreate file exists before proceeding
     let mut file_path = std::env::current_dir().expect("Failed to get current directory");
-    file_path.push(".\\demo_files\\Aligrax.procreate");
+    file_path.push(".\\demo_files\\Reference_Blend_File.procreate");
     if !file_path.exists() {
         use std::os::windows::ffi::OsStrExt;
         let full_path = file_path.canonicalize().unwrap_or(file_path.clone());
